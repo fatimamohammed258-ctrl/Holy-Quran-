@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نور البيان | قرآن وحفظ وأذكار وتجويد</title>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --card: #ffffff;
+      --text: #1c1320;
+      --muted: #6c556e;
+      --accent: #db2777;
+      --accent-soft: #fce7f3;
+      --border: #f5d0fe;
+      --tajweed-bg: #fdf4ff;
+      --t-ghunnah: #16a34a;
+      --t-ikhfa: #0284c7;
+      --t-qalqalah: #d97706;
+      --t-madd: #9333ea;
+    }
+
+    body.dark {
+      --bg: #0c0710;
+      --card: #170e1d;
+      --text: #fdf2f8;
+      --muted: #c9a9ce;
+      --accent: #ff4fa3;
+      --accent-soft: #2c132b;
+      --border: #3e1d3d;
+      --tajweed-bg: #241126;
+      --t-ghunnah: #4ade80;
+      --t-ikhfa: #38bdf8;
+      --t-qalqalah: #fbbf24;
+      --t-madd: #e879f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.15rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn.soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    main {
+      width: 100%;
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 0 14px;
+      flex: 1;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="number"], input[type="time"] {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-left: 4px;
+    }
+
+    .ayah-box {
+      line-height: 2.3;
+      font-size: 1.32rem;
+      text-align: justify;
+    }
+
+    .ayah {
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .ayah:hover, .ayah.active-ayah {
+      background: var(--accent-soft);
+    }
+
+    .ayah.hidden-text {
+      color: transparent;
+      text-shadow: 0 0 11px var(--accent);
+      user-select: none;
+    }
+
+    .ayah-num {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin: 0 4px;
+      font-weight: 700;
+    }
+
+    .tajweed-on .t-ghunnah { color: var(--t-ghunnah); font-weight: 700; }
+    .tajweed-on .t-ikhfa   { color: var(--t-ikhfa); font-weight: 700; }
+    .tajweed-on .t-qalqalah{ color: var(--t-qalqalah); font-weight: 700; }
+    .tajweed-on .t-madd    { color: var(--t-madd); font-weight: 700; }
+
+    .recite-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      line-height: 1.9;
+    }
+
+    .word-ok { color: var(--t-ghunnah); font-weight: 700; }
+    .word-miss { color: #e11d48; text-decoration: underline wavy; }
+
+    .adhkar-item, .alarm-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .alarm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .banner-alert {
+      display: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .tajweed-card {
+      background: var(--tajweed-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .tajweed-card h3 { color: var(--accent); margin-bottom: 6px; font-size: 1rem; }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">نور البيان • قرآن وحفظ وأذكار وتجويد</div>
+    <button class="btn soft" id="themeBtn">الوضع الليلي</button>
+  </header>
+
+  <main>
+    <div class="banner-alert" id="alertBanner">
+      <span id="alertText"></span>
+      <button class="btn soft" id="dismissAlertBtn">إغلاق</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quran">المصحف</button>
+      <button class="tab-btn" data-tab="memorize">تدريب الحفظ والتسميع</button>
+      <button class="tab-btn" data-tab="wird">الورد والتنبيهات</button>
+      <button class="tab-btn" data-tab="adhkar">الأذكار</button>
+      <button class="tab-btn" data-tab="tajweed">دليل التجويد</button>
+    </div>
+
+    <!-- 1. المصحف -->
+    <section class="card tab-panel" id="tab-quran">
+      <div class="controls">
+        <select id="surahSelect"></select>
+        <button class="btn soft" id="toggleTajweedBtn">تلوين التجويد: تشغيل</button>
+      </div>
+
+      <div class="legend" id="tajweedLegend" style="display: none;">
+        <span><i class="dot" style="background: var(--t-ghunnah);"></i>غنة / إدغام</span>
+        <span><i class="dot" style="background: var(--t-ikhfa);"></i>إخفاء / إقلاب</span>
+        <span><i class="dot" style="background: var(--t-qalqalah);"></i>قلقلة</span>
+        <span><i class="dot" style="background: var(--t-madd);"></i>مدود</span>
+      </div>
+
+      <div class="ayah-box" id="quranText">جاري تحميل السورة...</div>
+    </section>
+
+    <!-- 2. تدريب الحفظ والتسميع الصوتي -->
+    <section class="card tab-panel" id="tab-memorize" style="display: none;">
+      <div class="controls">
+        <button class="btn" id="toggleHideBtn">إخفاء / إظهار الآيات</button>
+        <button class="btn" id="reciteBtn">تسميع صوتي</button>
+        <span id="selectedAyahLabel" style="color: var(--muted);">الآية المختارة: 1</span>
+      </div>
+
+      <div class="ayah-box" id="memorizeText">اختر سورة من تبويب «المصحف» أولًا.</div>
+
+      <div class="recite-box">
+        <p style="font-weight: 700; color: var(--accent); margin-bottom: 6px;">نتيجة التسميع الصوتي:</p>
+        <p id="spokenOutput" style="color: var(--muted);">اضغط «تسميع صوتي» واقرأ الآية المختارة بصوت واضح.</p>
+        <p id="matchScore" style="margin-top: 6px; font-weight: 700;"></p>
+        <small style="color: var(--muted); display: block; margin-top: 6px;">
+          تنبيه: التسميع الصوتي يختبر دقة الكلمات، أما أحكام التجويد الدقيقة فتحتاج مراجعة مع شيخ أو معلمة.
+        </small>
+      </div>
+    </section>
+
+    <!-- 3. الورد اليومي والتنبيهات -->
+    <section class="card tab-panel" id="tab-wird" style="display: none;">
+      <h2 style="color: var(--accent); margin-bottom: 10px;">متابعة الورد اليومي</h2>
+      <div class="controls">
+        <label>هدف اليوم (صفحات): <input type="number" id="wirdGoal" min="1" max="30" value="4" /></label>
+        <label>المنجز اليوم: <input type="number" id="wirdDone" min="0" max="30" value="0" /></label>
+        <button class="btn" id="saveWirdBtn">حفظ التقدم</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="wirdBar"></div></div>
+      <p id="wirdStatus" style="color: var(--muted); margin-bottom: 18px;"></p>
+
+      <h2 style="color: var(--accent); margin-bottom: 10px;">جدولة تنبيهات الورد والأذكار</h2>
+      <div class="controls">
+        <button class="btn soft" id="enableNotifBtn">تفعيل إشعارات المتصفح</button>
+        <span id="notifStatus" style="color: var(--muted); font-size: 0.9rem;"></span>
+      </div>
+
+      <div class="alarm-row">
+        <span>تنبيه الورد اليومي</span>
+        <input type="time" id="time-wird" value="08:00" />
+      </div>
+      <div class="alarm-row">
+        <span>تنبيه أذكار الصباح</span>
+        <input type="time" id="time-morning" value="06:30" />
+      </div>
+      <div class="alarm-row">
+        <span>تنبيه أذكار المساء</span>
+        <input type="time" id="time-evening" value="17:00" />
+      </div>
+      <div class="alarm-row">
+        <span>تنبيه أذكار النوم</span>
+        <input type="time" id="time-sleep" value="22:30" />
+      </div>
+      <button class="btn" id="saveAlarmsBtn">حفظ المواعيد</button>
+    </section>
+
+    <!-- 4. الأذكار -->
+    <section class="card tab-panel" id="tab-adhkar" style="display: none;">
+      <div class="controls">
+        <button class="btn adhkar-cat active" data-cat="morning">أذكار الصباح</button>
+        <button class="btn soft adhkar-cat" data-cat="evening">أذكار المساء</button>
+        <button class="btn soft adhkar-cat" data-cat="sleep">أذكار النوم</button>
+        <button class="btn soft adhkar-cat" data-cat="istighfar">الاستغفار والصلاة على النبي</button>
+      </div>
+      <div id="adhkarList"></div>
+    </section>
+
+    <!-- 5. دليل التجويد -->
+    <section class="card tab-panel" id="tab-tajweed" style="display: none;">
+      <div class="tajweed-card">
+        <h3>النون الساكنة والتنوين (4 أحكام)</h3>
+        <p>الإظهار الحلقي، الإدغام (بغنة / بغير غنة)، الإقلاب، الإخفاء الحقيقي.</p>
+      </div>
+      <div class="tajweed-card">
+        <h3>الميم الساكنة (3 أحكام)</h3>
+        <p>الإخفاء الشفوي (عند الباء)، الإدغام الشفوي (عند الميم)، الإظهار الشفوي (عند باقي الحروف).</p>
+      </div>
+      <div class="tajweed-card">
+        <h3>القلقلة</h3>
+        <p>اضطراب المخرج عند النطق بحروف (ق، ط، ب، ج، د) إذا جاءت ساكنة.</p>
+      </div>
+      <div class="tajweed-card">
+        <h3>المدود الأساسية</h3>
+        <p>المد الطبيعي (حركتان)، والمد المتصل والمنفصل واللازم بحسب السبب.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Prepared by: Fatima Al-Zahraa Muhammad</strong>
+  </footer>
+
+  <script>
+    // الوضع الليلي / النهاري مع الحفظ
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      themeBtn.textContent = isDark ? "الوضع النهاري" : "الوضع الليلي";
+      localStorage.setItem("noor_dark_theme", isDark ? "1" : "0");
+    }
+    applyTheme(localStorage.getItem("noor_dark_theme") === "1");
+    themeBtn.onclick = () => applyTheme(!document.body.classList.contains("dark"));
+
+    // التبويبات
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach(btn => {
+      btn.onclick = () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        panels.forEach(p => (p.style.display = "none"));
+        document.getElementById("tab-" + btn.dataset.tab).style.display = "block";
+      };
+    });
+
+    // تلوين تجويدي تقريبي للآيات
+    function colorizeTajweed(text) {
+      return text
+        .replace(/([اويٰ][ْۡ]?)(?=\s|$)/g, '<span class="t-madd">$1</span>')
+        .replace(/([قطبجد][ْۡ])/g, '<span class="t-qalqalah">$1</span>')
+        .replace(/([نّ][ًٌٍ]|مّ|نّ)/g, '<span class="t-ghunnah">$1</span>')
+        .replace(/([نْ][تثجدذزسشصضطظف]|مْب)/g, '<span class="t-ikhfa">$1</span>');
+    }
+
+    function normalizeArabic(str) {
+      return str
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[^\u0621-\u064A\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // تحميل السور
+    const surahSelect = document.getElementById("surahSelect");
+    const quranText = document.getElementById("quranText");
+    const memorizeText = document.getElementById("memorizeText");
+    const toggleTajweedBtn = document.getElementById("toggleTajweedBtn");
+    const tajweedLegend = document.getElementById("tajweedLegend");
+
+    let currentAyahs = [];
+    let selectedAyahIdx = 0;
+    let tajweedEnabled = false;
+
+    function renderAyahs() {
+      const html = currentAyahs
+        .map((a, idx) => {
+          const body = tajweedEnabled ? colorizeTajweed(a.text) : a.text;
+          const activeClass = idx === selectedAyahIdx ? "active-ayah" : "";
+          return `<span class="ayah ${activeClass}" data-idx="${idx}">${body}<span class="ayah-num">﴿${a.numberInSurah}﴾</span></span>`;
+        })
+        .join(" ");
+
+      quranText.classList.toggle("tajweed-on", tajweedEnabled);
+      memorizeText.classList.toggle("tajweed-on", tajweedEnabled);
+      quranText.innerHTML = html;
+      memorizeText.innerHTML = html;
+
+      document.querySelectorAll("#memorizeText .ayah").forEach(el => {
+        el.onclick = () => {
+          selectedAyahIdx = Number(el.dataset.idx);
+          document.getElementById("selectedAyahLabel").textContent = `الآية المختارة: ${selectedAyahIdx + 1}`;
+          renderAyahs();
+        };
+      });
+    }
+
+    toggleTajweedBtn.onclick = () => {
+      tajweedEnabled = !tajweedEnabled;
+      toggleTajweedBtn.textContent = tajweedEnabled ? "تلوين التجويد: إيقاف" : "تلوين التجويد: تشغيل";
+      tajweedLegend.style.display = tajweedEnabled ? "flex" : "none";
+      renderAyahs();
+    };
+
+    async function loadSurahList() {
+      const res = await fetch("https://api.alquran.cloud/v1/surah");
+      const data = await res.json();
+      surahSelect.innerHTML = data.data
+        .map(s => `<option value="${s.number}">${s.number}. ${s.name}</option>`)
+        .join("");
+      loadSurah(1);
+    }
+
+    async function loadSurah(num) {
+      selectedAyahIdx = 0;
+      document.getElementById("selectedAyahLabel").textContent = "الآية المختارة: 1";
+      quranText.textContent = "جاري تحميل السورة...";
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}`);
+      const data = await res.json();
+      currentAyahs = data.data.ayahs;
+      renderAyahs();
+    }
+
+    surahSelect.onchange = () => loadSurah(surahSelect.value);
+
+    // أدوات الحفظ والتسميع الصوتي
+    document.getElementById("toggleHideBtn").onclick = () => {
+      document.querySelectorAll("#memorizeText .ayah").forEach(el => el.classList.toggle("hidden-text"));
+    };
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const reciteBtn = document.getElementById("reciteBtn");
+    const spokenOutput = document.getElementById("spokenOutput");
+    const matchScore = document.getElementById("matchScore");
+
+    reciteBtn.onclick = () => {
+      if (!SpeechRecognition) {
+        spokenOutput.textContent = "المتصفح الحالي لا يدعم التسميع الصوتي المباشر؛ جرّبي Chrome.";
+        return;
+      }
+      const targetAyah = currentAyahs[selectedAyahIdx];
+      if (!targetAyah) return;
+
+      const rec = new SpeechRecognition();
+      rec.lang = "ar-EG";
+      rec.interimResults = false;
+      reciteBtn.textContent = "جاري الاستماع...";
+
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const targetWords = normalizeArabic(targetAyah.text).split(" ").filter(Boolean);
+        const spokenWords = normalizeArabic(transcript).split(" ").filter(Boolean);
+
+        let hits = 0;
+        const compared = targetWords.map(w => {
+          if (spokenWords.includes(w)) {
+            hits++;
+            return `<span class="word-ok">${w}</span>`;
+          }
+          return `<span class="word-miss">${w}</span>`;
+        });
+
+        const pct = targetWords.length ? Math.round((hits / targetWords.length) * 100) : 0;
+        spokenOutput.innerHTML = `ما تم سماعه: <strong>${transcript}</strong><br/>المقارنة: ${compared.join(" ")}`;
+        matchScore.textContent = `نسبة تطابق الكلمات: ${pct}%`;
+      };
+
+      rec.onerror = () => {
+        spokenOutput.textContent = "تعذر التقاط الصوت؛ تأكدي من صلاحية الميكروفون.";
+      };
+
+      rec.onend = () => {
+        reciteBtn.textContent = "تسميع صوتي";
+      };
+
+      rec.start();
+    };
+
+    // الورد اليومي
+    const wirdGoal = document.getElementById("wirdGoal");
+    const wirdDone = document.getElementById("wirdDone");
+    const wirdBar = document.getElementById("wirdBar");
+    const wirdStatus = document.getElementById("wirdStatus");
+    const savedWird = JSON.parse(localStorage.getItem("noor_wird") || '{"goal":4,"done":0}');
+    wirdGoal.value = savedWird.goal;
+    wirdDone.value = savedWird.done;
+
+    function updateWird() {
+      const g = Math.max(1, Number(wirdGoal.value) || 1);
+      const d = Math.max(0, Number(wirdDone.value) || 0);
+      const pct = Math.min(100, Math.round((d / g) * 100));
+      wirdBar.style.width = pct + "%";
+      wirdStatus.textContent = `نسبة الإنجاز: ${pct}% (${d} من ${g} صفحات)`;
+      localStorage.setItem("noor_wird", JSON.stringify({ goal: g, done: d }));
+    }
+    document.getElementById("saveWirdBtn").onclick = updateWird;
+    updateWird();
+
+    // تنبيهات الورد والأذكار
+    const alarmIds = ["wird", "morning", "evening", "sleep"];
+    const alarmLabels = {
+      wird: "حان موعد الورد اليومي من القرآن الكريم",
+      morning: "حان موعد أذكار الصباح",
+      evening: "حان موعد أذكار المساء",
+      sleep: "حان موعد أذكار النوم"
+    };
+    const notifStatus = document.getElementById("notifStatus");
+    const alertBanner = document.getElementById("alertBanner");
+    const alertText = document.getElementById("alertText");
+    let alarms = JSON.parse(localStorage.getItem("noor_alarms") || '{"wird":"08:00","morning":"06:30","evening":"17:00","sleep":"22:30"}');
+
+    alarmIds.forEach(id => {
+      document.getElementById("time-" + id).value = alarms[id] || "08:00";
+    });
+
+    document.getElementById("saveAlarmsBtn").onclick = () => {
+      alarmIds.forEach(id => {
+        alarms[id] = document.getElementById("time-" + id).value;
+      });
+      localStorage.setItem("noor_alarms", JSON.stringify(alarms));
+      notifStatus.textContent = "تم حفظ مواعيد التنبيهات.";
+    };
+
+    document.getElementById("enableNotifBtn").onclick = async () => {
+      if (!("Notification" in window)) {
+        notifStatus.textContent = "الإشعارات غير مدعومة؛ سيتم عرض تنبيه داخل الصفحة.";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      notifStatus.textContent = perm === "granted" ? "تم تفعيل إشعارات المتصفح." : "تم رفض الإشعارات؛ التنبيه الداخلي يعمل.";
+    };
+
+    document.getElementById("dismissAlertBtn").onclick = () => {
+      alertBanner.style.display = "none";
+    };
+
+    let lastTriggeredMinute = "";
+    setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const stamp = `${hh}:${mm}`;
+      if (stamp === lastTriggeredMinute) return;
+
+      alarmIds.forEach(id => {
+        if (alarms[id] === stamp) {
+          lastTriggeredMinute = stamp;
+          const msg = alarmLabels[id];
+          alertText.textContent = msg;
+          alertBanner.style.display = "flex";
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("نور البيان", { body: msg });
+          }
+        }
+      });
+    }, 15000);
+
+    // الأذكار
+    const adhkarData = {
+      morning: [
+        { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.", count: 1 },
+        { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100 },
+        { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", count: 1 }
+      ],
+      evening: [
+        { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ.", count: 1 },
+        { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3 },
+        { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.", count: 1 }
+      ],
+      sleep: [
+        { text: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ.", count: 1 },
+        { text: "سُبْحَانَ اللَّهِ (33) - الْحَمْدُ لِلَّهِ (33) - اللَّهُ أَكْبَرُ (34).", count: 1 },
+        { text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3 }
+      ],
+      istighfar: [
+        { text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ.", count: 100 },
+        { text: "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ.", count: 10 },
+        { text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ... (سيد الاستغفار).", count: 1 },
+        { text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ.", count: 100 },
+        { text: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.", count: 10 }
+      ]
+    };
+
+    const adhkarList = document.getElementById("adhkarList");
+    function renderAdhkar(cat) {
+      adhkarList.innerHTML = adhkarData[cat]
+        .map(item => `
+          <div class="adhkar-item">
+            <p style="line-height: 1.8; margin-bottom: 8px;">${item.text}</p>
+            <button class="btn soft counter-btn" data-rem="${item.count}">العدّاد: ${item.count}</button>
+          </div>
+        `).join("");
+      document.querySelectorAll(".counter-btn").forEach(btn => {
+        btn.onclick = () => {
+          let rem = Number(btn.dataset.rem);
+          if (rem > 0) rem--;
+          btn.dataset.rem = rem;
+          btn.textContent = rem > 0 ? `العدّاد: ${rem}` : "تم ✓";
+        };
+      });
+    }
+
+    document.querySelectorAll(".adhkar-cat").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".adhkar-cat").forEach(b => b.classList.add("soft"));
+        btn.classList.remove("soft");
+        renderAdhkar(btn.dataset.cat);
+      };
+    });
+    renderAdhkar("morning");
+
+    loadSurahList();
+  </script>
+</body>
+</html>
